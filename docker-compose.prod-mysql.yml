@@ -1,0 +1,70 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: set-card-game-redis-prod-mysql
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_prod_mysql_data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    networks:
+      - set-card-game-network-prod-mysql
+
+  app:
+    image: sranker/set-card-game-server:latest
+    container_name: set-card-game-server-prod-mysql
+    ports:
+      - "8080:8080"
+    env_file:
+      - production.env
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/setcardgame?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - set-card-game-network-prod-mysql
+
+  mysql:
+    image: mysql:8.0
+    container_name: set-card-game-mysql-prod-mysql
+    ports:
+      - "3307:3306"
+    env_file:
+      - production.env
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export MYSQL_USER="$$SPRING_DATASOURCE_USERNAME"
+        export MYSQL_PASSWORD="$$SPRING_DATASOURCE_PASSWORD"
+        export MYSQL_ROOT_PASSWORD="$$DOCKER_MYSQL_ROOT_PASSWORD"
+        exec docker-entrypoint.sh mysqld
+    environment:
+      - MYSQL_DATABASE=setcardgame
+      - MYSQL_ROOT_HOST=%
+    volumes:
+      - mysql_prod_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql --protocol=tcp -h 127.0.0.1 -u$${SPRING_DATASOURCE_USERNAME} -p$${SPRING_DATASOURCE_PASSWORD} -D setcardgame -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - set-card-game-network-prod-mysql
+
+volumes:
+  mysql_prod_mysql_data:
+  redis_prod_mysql_data:
+
+networks:
+  set-card-game-network-prod-mysql:
+    driver: bridge

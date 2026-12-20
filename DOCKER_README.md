@@ -43,6 +43,22 @@ This project now includes Docker support with Redis for multiplayer game storage
 - **Profile**: `docker`
 - **Dependencies**: Redis and MySQL
 
+## Production stack (`docker-compose.prod-mysql.yml`)
+
+The development compose above is not used for deployment. For production there is a
+self-contained stack: MySQL 8 (host port `3307`), Redis (host port `6380`) and the
+app image `sranker/set-card-game-server:latest` (host port `8080`). All MySQL
+credentials come from `production.env` (`SPRING_DATASOURCE_USERNAME`,
+`SPRING_DATASOURCE_PASSWORD`, `DOCKER_MYSQL_ROOT_PASSWORD`).
+
+```powershell
+docker pull sranker/set-card-game-server:latest
+docker compose -f docker-compose.prod-mysql.yml up -d
+```
+
+See `PROD_SETUP.md` for details (environment file, updates, backup import, autostart,
+Swagger UI disabling).
+
 ## Development
 
 ### Local Development with Redis
@@ -74,6 +90,8 @@ The Docker setup uses these environment variables:
 
 - **Redis data**: Stored in Docker volume `redis_data`
 - **MySQL data**: Stored in Docker volume `mysql_data`
+
+For the production compose the volumes are `redis_prod_mysql_data` and `mysql_prod_mysql_data`.
 
 To completely reset the data:
 ```bash

@@ -27,7 +27,7 @@
         <org.json.version>20231013</org.json.version>
         <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
         <io.jsonwebtoken.jwt.version>0.11.5</io.jsonwebtoken.jwt.version>
-        <openapi-starter.version>2.5.0</openapi-starter.version>
+        <openapi-starter.version>3.0.0</openapi-starter.version>
     </properties>
     <dependencies>
         <dependency>

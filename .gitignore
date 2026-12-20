@@ -1,5 +1,6 @@
 secrets.properties
 production.env
+backups/
 target/
 !**/src/main/**/target/
 !**/src/test/**/target/
